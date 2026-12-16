@@ -1,23 +1,39 @@
-A teammate has configured a JupyterLab server for the xFusionCorp Industries data science team; however, the server is not functioning as expected. Inspect the configuration, diagnose any issues, and start the server.
+# Day 02 - Fix JupyterLab Server
 
-JupyterLab is already installed in the virtual environment at /root/code/ml-env/. The team's configuration file is at /root/code/jupyter_lab_config.py and is visible in the file explorer. Start the server with the config (e.g. /root/code/ml-env/bin/jupyter lab --config /root/code/jupyter_lab_config.py --allow-root, as the lab runs as root) and observe how it comes up so you can see what is misconfigured.
+## Problem Statement
 
-The end state must satisfy the following:
+A teammate has configured a JupyterLab server for the xFusionCorp Industries data science team; however, the server is not functioning as expected. The task is to inspect the configuration, diagnose any issues, and start the server successfully.
 
-the running server listens on port 8888;
-it binds on 0.0.0.0;
-the notebook root directory is /root/notebooks/ (create the directory if it does not exist);
-the server is still running when you click Check (the check connects to it on port 8888).
-With the configuration corrected and JupyterLab running, the Jupyter UI button at the top of the lab opens the notebook interface.
+### Environment Details
 
-# Solution :
+- **Virtual Environment**: `/root/code/ml-env/`
+- **Configuration File**: `/root/code/jupyter_lab_config.py`
+- **Start Command**: `/root/code/ml-env/bin/jupyter lab --config /root/code/jupyter_lab_config.py --allow-root`
 
-### 1. Activate the env from the terminal and update the jupyter config file.
-```
+### Requirements
+
+The end state must satisfy the following criteria:
+
+- ✅ The running server listens on **port 8888**
+- ✅ The server binds on **0.0.0.0**
+- ✅ The notebook root directory is `/root/notebooks/` (create if it doesn't exist)
+- ✅ The server remains running and accessible on port 8888
+
+---
+
+## Solution
+
+### Step 1: Activate Virtual Environment and Update Configuration
+
+Activate the Python virtual environment and update the JupyterLab configuration file with the correct settings.
+
+```bash
 source /root/code/ml-env/bin/activate
+```
 
-# Update with these values. 
--------------------------------------------
+**Configuration Updates** (`/root/code/jupyter_lab_config.py`):
+
+```python
 c.IdentityProvider.token = ''
 c.ServerApp.disable_check_xsrf = True
 c.ServerApp.open_browser = False
@@ -25,21 +41,59 @@ c.ServerApp.root_dir = '/root/notebooks/'
 c.ServerApp.port = 8888
 c.ServerApp.ip = '0.0.0.0'
 ```
-![Screenshots](Screenshots/Screenshot-1.png)
 
-### 2. Create the folder. 
-```
-mkdir -p root/notebooks
-```
-![Screenshots](Screenshots/Screenshot-2.png)
+![Configuration Update](Screenshots/Screenshot-1.png)
 
-### 3. Run the jupyter lab server command.
-```
-nohup jupyter lab --config /root/code/jupyter_lab_config.py --allow-root >/tmp/jupyterlab.log 2>&1
+---
+
+### Step 2: Create Notebook Directory
+
+Create the required root directory for Jupyter notebooks.
+
+```bash
+mkdir -p /root/notebooks
 ```
 
-### 4. Confirm the server is up. 
+![Directory Creation](Screenshots/Screenshot-2.png)
+
+---
+
+### Step 3: Start JupyterLab Server
+
+Launch the JupyterLab server in the background using `nohup` to ensure it continues running.
+
+```bash
+nohup jupyter lab --config /root/code/jupyter_lab_config.py --allow-root >/tmp/jupyterlab.log 2>&1 &
 ```
+
+**Command Breakdown**:
+- `nohup`: Allows the process to continue running after the terminal closes
+- `--config`: Specifies the configuration file path
+- `--allow-root`: Permits JupyterLab to run as root user
+- `>/tmp/jupyterlab.log 2>&1`: Redirects output and errors to a log file
+- `&`: Runs the process in the background
+
+---
+
+### Step 4: Verify Server Status
+
+Confirm that the JupyterLab server is running and listening on the correct port.
+
+```bash
 ss -tulpn | grep 8888
 ```
-![Screenshots](Screenshots/Screenshot-3.png)
+
+![Server Verification](Screenshots/Screenshot-3.png)
+
+---
+
+## Verification
+
+Once the configuration is corrected and JupyterLab is running, the Jupyter UI button at the top of the lab should successfully open the notebook interface.
+
+## Key Learnings
+
+- Understanding JupyterLab server configuration parameters
+- Troubleshooting server binding and port issues
+- Running background processes with `nohup`
+- Verifying network services with `ss` command
